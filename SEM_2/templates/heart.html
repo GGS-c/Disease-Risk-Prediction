@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Heart Risk Prediction - SmartCare AI{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <div class="text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-50 text-red-500 mb-4 text-3xl shadow-sm border border-red-100">
+            ❤️
+        </div>
+        <h1 class="text-3xl font-bold text-gray-900 sm:text-4xl">Heart Risk Prediction</h1>
+        <p class="mt-3 text-lg text-gray-500 max-w-2xl mx-auto">Enter symptoms and lifestyle details to estimate your heart disease risk using our advanced ML model.</p>
+        
+        {% if not session.get('patient_id') %}
+        <div class="mt-6 p-4 bg-medical-50 text-medical-800 rounded-xl max-w-2xl mx-auto inline-flex items-center border border-medical-100 shadow-sm">
+            <svg class="w-5 h-5 mr-3 text-medical-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+            <span>You are not logged in. <a href="/login" class="font-bold underline hover:text-medical-900 ml-1">Log in</a> to save predictions to your health profile.</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-8 py-6 border-b border-gray-100 bg-gray-50/50">
+            <h3 class="text-lg font-bold text-gray-800">Health Questionnaire</h3>
+        </div>
+        <div class="p-8">
+            <form action="/predict" method="POST">
+                {% set sections = [
+                    ('Symptoms', [
+                        ('Chest_Pain', 'Chest Pain', 'Pain or discomfort in your chest area, like pressure or tightness.', 'Example: pressure when climbing stairs.', true),
+                        ('Shortness_of_Breath', 'Shortness of Breath', 'Difficulty breathing or feeling like you cannot catch your breath.', 'Example: struggling during a short walk.', false),
+                        ('Fatigue', 'Fatigue', 'Feeling very tired, weak, or low on energy for no clear reason.', 'Example: feeling drained after a normal day.', false),
+                        ('Palpitations', 'Palpitations', 'A fast, fluttering, or irregular heartbeat.', 'Example: heart racing while resting.', false),
+                        ('Dizziness', 'Dizziness', 'Feeling lightheaded, unsteady, or like you might faint.', 'Example: wobbling when standing up quickly.', false),
+                        ('Swelling', 'Swelling', 'Puffiness in legs, ankles, or body from fluid buildup.', 'Example: swollen feet at the end of the day.', false),
+                        ('Pain_Arms_Jaw_Back', 'Pain in Arms/Jaw/Back', 'Discomfort in your arms, jaw, or back, often linked to heart stress.', 'Example: tightness spreading from chest to arm.', false),
+                        ('Cold_Sweats_Nausea', 'Cold Sweats/Nausea', 'Sweating without heat or feeling sick to your stomach.', 'Example: breaking out in sweat while resting.', false)
+                    ]),
+                    ('Medical Conditions', [
+                        ('High_BP', 'High Blood Pressure', 'Blood pressure that is higher than normal, which puts stress on your heart.', 'Example: diagnosed high BP or taking BP medicine.', true),
+                        ('High_Cholesterol', 'High Cholesterol', 'A high level of fatty substances in your blood.', 'Example: a blood test showed high cholesterol.', false),
+                        ('Diabetes', 'Diabetes', 'A condition where your blood sugar level is higher than normal.', 'Example: blood sugar checks above target.', false),
+                        ('Obesity', 'Obesity', 'Carrying more body weight than is healthy for your height.', 'Example: a BMI above a healthy range.', false)
+                    ]),
+                    ('Lifestyle & History', [
+                        ('Smoking', 'Smoking', 'Regular cigarette or tobacco use.', 'Example: smoking daily or occasionally.', false),
+                        ('Sedentary_Lifestyle', 'Sedentary Lifestyle', 'Spending most of your day sitting with little exercise.', 'Example: desk work without regular movement.', false),
+                        ('Family_History', 'Family History', 'A history of heart disease in your parents or close relatives.', 'Example: one or more family members had heart disease.', false),
+                        ('Chronic_Stress', 'Chronic Stress', 'Long-term emotional or mental stress that affects your health.', 'Example: feeling stressed almost every day.', false)
+                    ])
+                ] %}
+
+                <div class="space-y-6 mb-8">
+                    {% for section_title, section_fields in sections %}
+                    <div class="rounded-3xl bg-sky-50/90 border border-sky-100 p-6 shadow-sm transition hover:shadow-md">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-xl font-semibold text-slate-900">{{ section_title }}</h2>
+                                <p class="mt-1 text-sm text-slate-500">Answer the questions below to help us understand your current health profile.</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            {% for name, label, description, example, critical in section_fields %}
+                            <div class="rounded-3xl p-4 bg-white border {{ 'border-red-200 bg-red-50/60' if critical else 'border-slate-200' }} shadow-sm transition hover:border-sky-300">
+                                <div class="flex items-start justify-between gap-2">
+                                    <label for="{{ name }}" class="block text-sm font-semibold text-slate-800">{{ label }}</label>
+                                    <span class="relative inline-flex items-center text-sky-700 group" tabindex="0">
+                                        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-sky-100 text-sky-700 text-xs font-bold">i</span>
+                                        <span class="pointer-events-none absolute -top-1 left-1/2 z-10 hidden w-64 -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-3 text-xs text-slate-600 shadow-lg ring-1 ring-slate-200 group-hover:block group-focus:block">
+                                            <span class="font-semibold text-slate-800">What does this mean?</span>
+                                            <span class="mt-2 block">{{ description }}</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <p class="mt-3 text-sm text-slate-600">{{ description }}</p>
+                                <p class="mt-1 text-sm text-slate-400">{{ example }}</p>
+                                <select name="{{ name }}" id="{{ name }}" required class="mt-4 block w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-200 cursor-pointer">
+                                    <option value="">Choose...</option>
+                                    <option value="1">Yes</option>
+                                    <option value="0">No</option>
+                                </select>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div class="rounded-3xl p-4 bg-white border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="block text-sm font-semibold text-slate-800" for="Gender">Gender</label>
+                            <span class="text-sm text-slate-500">Required</span>
+                        </div>
+                        <select name="Gender" id="Gender" required class="mt-4 block w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-200 cursor-pointer">
+                            <option value="">Select Gender...</option>
+                            <option value="1">Male</option>
+                            <option value="0">Female</option>
+                        </select>
+                    </div>
+
+                    <div class="rounded-3xl p-4 bg-white border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="block text-sm font-semibold text-slate-800" for="Age">Age</label>
+                            <span class="text-sm text-slate-500">Years</span>
+                        </div>
+                        <input type="number" name="Age" id="Age" min="1" max="120" required class="mt-4 block w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-200" placeholder="e.g. 45">
+                        <p class="mt-2 text-sm text-slate-500">Your current age helps personalize the risk estimate.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-center border-t border-slate-200 pt-6">
+                    <button type="submit" class="w-full md:w-auto px-10 py-4 rounded-3xl bg-sky-600 text-white font-bold shadow-lg shadow-sky-200/40 transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-300">
+                        <svg class="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        Analyze Heart Risk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
